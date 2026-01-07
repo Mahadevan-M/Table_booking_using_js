@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 20px auto;
+      color: #333;
+    }
+
+    .cards-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      padding: 20px;
+    }
+
+    .card {
+      height: 180px;
+      width: 200px;
+      background-color: aquamarine;
+      border-radius: 10px;
+      display: flex;
+      gap: 8px;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+
+    }
+
+    .card .title {
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .btn {
+      width: 60px;
+      padding: 8px;
+      margin-top: 6px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn.book {
+      background: #4caf50;
+      color: white;
+    }
+
+    .btn.cancel {
+      background: #f44336;
+      color: white;
+      
+    }
+
+    .logoutBtn {
+      background: red;
+      padding: 12px 0;
+      width: 80px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 4px 12px rgba(92, 122, 255, 0.5);
+    }
+
+    .logoutBtn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 6px 20px rgba(92, 122, 255, 0.7);
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Restaurant Tables </h1>
+  <button id="logoutBtn" class="logoutBtn">Logout</button>
+  <div class="cards-container">
+    <div class="card">
+      <div class="title">Table 1 (4 seats)</div>
+      <div class="buttons">
+        <button class="btn book">Book</button>
+        <button class="btn cancel">Cancel</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="title">Table 2 (4 seats)</div>
+      <div class="buttons">
+        <button class="btn book">Book</button>
+        <button class="btn cancel">Cancel</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="title">Table 3 (4 seats)</div>
+      <div class="buttons">
+        <button class="btn book">Book</button>
+        <button class="btn cancel">Cancel</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="title">Table 4 (4 seats)</div>
+      <div class="buttons">
+        <button class="btn book">Book</button>
+        <button class="btn cancel">Cancel</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="title">Table 5 (4 seats)</div>
+      <div class="buttons">
+        <button class="btn book">Book</button>
+        <button class="btn cancel">Cancel</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="title">Table 6 (4 seats)</div>
+      <div class="buttons">
+        <button class="btn book">Book</button>
+        <button class="btn cancel">Cancel</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="title">Table 7 (4 seats)</div>
+      <div class="buttons">
+        <button class="btn book">Book</button>
+        <button class="btn cancel">Cancel</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="title">Table 8 (4 seats)</div>
+      <div class="buttons">
+        <button class="btn book">Book</button>
+        <button class="btn cancel">Cancel</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="title">Table 9 (4 seats)</div>
+      <div class="buttons">
+        <button class="btn book">Book</button>
+        <button class="btn cancel">Cancel</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="title">Table 10 (4 seats)</div>
+      <div class="buttons">
+        <button class="btn book">Book</button>
+        <button class="btn cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+  
+<script>
+  const CURRENT_USER = "me"; 
+  function initTables() {
+    const stored = localStorage.getItem("tablesData");
+    if (!stored) {
+      const arr = [];
+      for (let i = 1; i <= 10; i++) {
+        arr.push({ id: i, status: "available", user: null });
+      }
+      localStorage.setItem("tablesData", JSON.stringify(arr));
+    }
+  }
+  function getTables() {
+    return JSON.parse(localStorage.getItem("tablesData")) || [];
+  }
+  function saveTables(tables) {
+    localStorage.setItem("tablesData", JSON.stringify(tables));
+  }
+  function bookTable(id) {
+    const tables = getTables();
+    const t = tables.find(x => x.id === id);
+    if (t && t.status === "available") {
+      t.status = "booked";
+      t.user = CURRENT_USER;
+      saveTables(tables);
+      refreshUI();
+    }
+  }
+  function cancelTable(id) {
+    const tables = getTables();
+    const t = tables.find(x => x.id === id);
+    if (t && t.status === "booked" && t.user === CURRENT_USER) {
+      t.status = "available";
+      t.user = null;
+      saveTables(tables);
+      refreshUI();
+    }
+  }
+  function refreshUI() {
+    const cards = document.querySelectorAll(".cards-container .card");
+    const tables = getTables();
+
+    cards.forEach((card, index) => {
+      const table = tables[index];
+      card.style.background = "#fff";
+
+      const bookBtn = card.querySelector(".btn.book");
+      const cancelBtn = card.querySelector(".btn.cancel");
+      if (table.status === "available") {
+        card.style.background = "#b2fab4"; 
+        bookBtn.disabled = false;
+        cancelBtn.disabled = true;
+      }
+      else if (table.status === "booked" && table.user === CURRENT_USER) {
+        card.style.background = "#81d4fa"; 
+        bookBtn.disabled = true;
+        cancelBtn.disabled = false;
+      }
+      else {
+        card.style.background = "#ff8a80";
+        bookBtn.disabled = true;
+        cancelBtn.disabled = true;
+      }
+    });
+  }
+  function attachEvents() {
+    const cards = document.querySelectorAll(".cards-container .card");
+    cards.forEach((card, i) => {
+      const id = i + 1;
+      const bookBtn = card.querySelector(".btn.book");
+      const cancelBtn = card.querySelector(".btn.cancel");
+
+      bookBtn.onclick = () => bookTable(id);
+      cancelBtn.onclick = () => cancelTable(id);
+    });
+  }
+   document.getElementById("logoutBtn").addEventListener("click", () => {
+            localStorage.removeItem("loggedInUser");
+            window.location.href = "login.html";
+        });
+  initTables();
+  attachEvents();
+  refreshUI();
+</script>
+
+
+</body>
+
+</html>

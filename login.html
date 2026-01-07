@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #eef3f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .login-container {
+            background: #fff;
+            padding: 36px 28px;
+            width: 360px;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+        }
+
+        .login-container h2 {
+            text-align: center;
+            font-size: 1.9rem;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .login-container input {
+            width: 100%;
+            padding: 10px 12px;
+            margin: 10px 0;
+            border: 1px solid #aaa;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .login-container button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 14px;
+            background: #3b82f6;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .login-container button:hover {
+            background: #2563eb;
+        }
+
+        #loginError {
+            font-size: 14px;
+            color: #d8000c;
+            margin-top: 6px;
+            height: 18px;
+            text-align: center;
+        }
+
+        .link-text {
+            text-align: center;
+            margin-top: 14px;
+            font-size: 14px;
+        }
+
+        .link-text a {
+            text-decoration: none;
+            color: #3b82f6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+        <h2>Login</h2>
+
+        <input id="loginEmail" type="email" placeholder="Enter Email">
+        <input id="loginPass" type="password" placeholder="Enter Password">
+
+        <p id="loginError"></p>
+
+        <button onclick="loginUser()">Login</button>
+
+        <div class="link-text">
+            Don't have an account? <a href="registration.html">Register here</a>
+        </div>
+    </div>
+
+    <script>
+        function save(key, value) {
+            localStorage.setItem(key, JSON.stringify(value));
+        }
+
+        function load(key, def) {
+            let item = localStorage.getItem(key);
+            return item ? JSON.parse(item) : def;
+        }
+
+        function loginUser() {
+            let email = document.getElementById("loginEmail").value.trim();
+            let pass = document.getElementById("loginPass").value.trim();
+            let error = document.getElementById("loginError");
+
+            if (email === "" || pass === "") {
+                error.textContent = "Please fill in all fields!";
+                return;
+            }
+
+            let users = load("users", []);
+            let user = users.find(u => u.email === email);
+
+            if (!user) {
+                error.textContent = "No account found with this email!";
+                return;
+            }
+
+            if (user.password !== pass) {
+                error.textContent = "Incorrect password!";
+                return;
+            }
+            save("user", user);
+            window.location.href = "dashboard.html";
+        }
+    </script>
+
+</body>
+
+</html>
